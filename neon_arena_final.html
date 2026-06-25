@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON ARENA</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#080810;--bg2:#0f0f1a;--bg3:#13131f;
+  --violet:#7C3AED;--cyan:#00F5FF;--violet2:#9D6BF5;
+  --pink:#FF2D78;--gold:#FFD700;--green:#00FF94;
+  --text:#E8E8F0;--muted:#6B6B8A;--border:#1e1e32;
+}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+nav{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;background:rgba(8,8,16,0.97);backdrop-filter:blur(16px)}
+.logo{font-size:1rem;font-weight:700;letter-spacing:.2em;color:var(--cyan);cursor:pointer;flex-shrink:0}
+.logo span{color:var(--violet)}
+.nav-links{display:flex;gap:0;flex-shrink:1;min-width:0}
+.nav-link{font-size:.8rem;font-weight:500;color:var(--muted);padding:.5rem .9rem;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.03em;white-space:nowrap}
+.nav-link:hover{color:var(--text)}
+.nav-link.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.nav-btn{background:transparent;border:1px solid var(--violet);color:var(--violet);padding:.4rem 1rem;font-family:inherit;font-size:.78rem;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:all .2s;flex-shrink:0;white-space:nowrap}
+.nav-btn:hover{background:var(--violet);color:#fff}
+/* BURGER */
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:.5rem;background:none;border:none;flex-shrink:0}
+.burger span{display:block;width:22px;height:2px;background:var(--text);border-radius:1px;transition:all .25s}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+/* MOBILE MENU OVERLAY */
+.mob-menu{display:none;position:fixed;inset:0;top:57px;background:rgba(8,8,16,.98);z-index:190;flex-direction:column;padding:1.5rem;border-top:1px solid var(--border);overflow-y:auto}
+.mob-menu.open{display:flex}
+.mob-link{font-size:1.15rem;font-weight:600;color:var(--muted);padding:1.1rem 0;border-bottom:1px solid var(--border);cursor:pointer;letter-spacing:.05em;transition:color .15s}
+.mob-link.active,.mob-link:active{color:var(--cyan)}
+.mob-btn{margin-top:1.5rem;background:var(--violet);color:#fff;border:none;padding:1rem;font-family:inherit;font-size:1rem;font-weight:700;letter-spacing:.1em;cursor:pointer;width:100%;text-transform:uppercase}
+
+/* PAGES */
+.page{display:none}
+.page.active{display:block}
+
+/* HERO */
+.hero{position:relative;padding:5rem 2.5rem 4rem;overflow:hidden;min-height:70vh;display:flex;flex-direction:column;justify-content:center}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:40px 40px;opacity:.5;pointer-events:none;transition:transform .1s ease-out}
+.grid-glow{position:absolute;top:20%;left:50%;transform:translateX(-50%);width:700px;height:350px;background:radial-gradient(ellipse,rgba(124,58,237,.18) 0%,transparent 70%);pointer-events:none}
+h1{font-size:clamp(2.8rem,7vw,5.5rem);font-weight:700;line-height:1.0;letter-spacing:-.02em;margin-bottom:1.5rem}
+h1 .line1{display:block}
+h1 .line2{display:block;color:transparent;-webkit-text-stroke:1px var(--violet)}
+h1 .line3{display:block;color:var(--cyan)}
+.hero-sub{font-family:'Inter',sans-serif;font-size:1rem;color:var(--muted);max-width:480px;line-height:1.7;margin-bottom:2.5rem}
+.hero-cta{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.btn-primary{background:var(--violet);color:#fff;border:none;padding:.9rem 2rem;font-family:inherit;font-size:.9rem;font-weight:700;letter-spacing:.05em;cursor:pointer;transition:all .2s;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.btn-primary:hover{background:var(--violet2);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);padding:.9rem 2rem;font-family:inherit;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+.hero-stats{display:flex;gap:3rem;margin-top:3.5rem;padding-top:3rem;border-top:1px solid var(--border)}
+.stat-num{font-size:1.8rem;font-weight:700}
+.stat-num .cyan{color:var(--cyan)}
+.stat-label{font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:.2rem}
+.online-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(0,245,255,.07);border:1px solid rgba(0,245,255,.2);padding:.35rem .9rem;font-size:.78rem;color:var(--cyan);margin-bottom:1rem}
+.pulse{width:7px;height:7px;background:var(--cyan);border-radius:50%;animation:pulse 1.5s ease infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;top:0;left:0;width:100%;pointer-events:none}
+.glitch::before{color:var(--violet);clip:rect(0,0,0,0);animation:glitch1 3s infinite}
+.glitch::after{color:var(--cyan);clip:rect(0,0,0,0);animation:glitch2 3s infinite}
+@keyframes glitch1{0%,90%,100%{clip:rect(0,0,0,0);transform:translate(0)}92%{clip:rect(10px,900px,30px,0);transform:translate(-3px,0)}94%{clip:rect(50px,900px,70px,0);transform:translate(3px,0)}96%{clip:rect(20px,900px,40px,0);transform:translate(-2px,0)}}
+@keyframes glitch2{0%,90%,100%{clip:rect(0,0,0,0);transform:translate(0)}93%{clip:rect(40px,900px,60px,0);transform:translate(3px,0)}95%{clip:rect(5px,900px,25px,0);transform:translate(-3px,0)}97%{clip:rect(60px,900px,80px,0);transform:translate(2px,0)}}
+
+/* SECTIONS */
+.sec{padding:5rem 2.5rem}
+.sec-hdr{display:flex;align-items:baseline;gap:1rem;margin-bottom:2.5rem;border-bottom:1px solid var(--border);padding-bottom:1.5rem}
+.sec-title{font-size:1.3rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.sec-sub{font-size:.8rem;color:var(--muted)}
+.page-header{padding:3rem 2.5rem 0;border-bottom:1px solid var(--border)}
+.page-header h2{font-size:clamp(1.8rem,4vw,3rem);font-weight:700;letter-spacing:-.01em;margin-bottom:.5rem}
+.page-header p{color:var(--muted);font-size:.9rem;margin-bottom:2rem}
+
+/* GAMES */
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:var(--border)}
+.games-grid-home{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border)}
+@media(max-width:900px){.games-grid-home{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.games-grid-home{grid-template-columns:1fr}}
+.game-card{background:var(--bg2);padding:1.8rem 1.5rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.game-card-inner{position:relative;z-index:1}
+.game-glow{position:absolute;inset:0;opacity:0;transition:opacity .3s}
+.game-card:hover .game-glow{opacity:1}
+.game-card:hover{background:var(--bg3);transform:translateY(-2px)}
+.game-icon-wrap{width:56px;height:56px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin-bottom:1.2rem;border:1px solid}
+.game-name{font-size:1.05rem;font-weight:700;margin-bottom:.3rem}
+.game-genre{font-size:.72rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:1rem}
+.game-players{display:flex;align-items:center;gap:.4rem;font-size:.75rem;margin-bottom:1.5rem}
+.dot{width:5px;height:5px;border-radius:50%;animation:pulse 2s infinite;flex-shrink:0}
+.game-btn{display:block;width:100%;background:transparent;padding:.65rem;font-family:inherit;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-align:center;cursor:pointer;transition:all .2s;text-transform:uppercase;border:1px solid}
+.badge{display:inline-block;font-size:.63rem;padding:.2rem .6rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.8rem;border:1px solid}
+.badge-hot{background:rgba(0,245,255,.1);color:var(--cyan);border-color:rgba(0,245,255,.35)}
+.badge-new{background:rgba(0,255,148,.08);color:var(--green);border-color:rgba(0,255,148,.3)}
+.badge-vio{background:rgba(124,58,237,.2);color:var(--violet2);border-color:rgba(124,58,237,.4)}
+.badge-pink{background:rgba(255,45,120,.1);color:var(--pink);border-color:rgba(255,45,120,.3)}
+
+/* Game color themes */
+.g-cyan .game-icon-wrap{background:rgba(0,245,255,.08);border-color:rgba(0,245,255,.3);color:var(--cyan)}
+.g-cyan .game-players{color:var(--cyan)}
+.g-cyan .dot{background:var(--cyan)}
+.g-cyan .game-btn{border-color:rgba(0,245,255,.4);color:var(--cyan)}
+.g-cyan .game-btn:hover{background:rgba(0,245,255,.12)}
+.g-cyan .game-glow{background:radial-gradient(ellipse at top left,rgba(0,245,255,.07),transparent 60%)}
+
+.g-violet .game-icon-wrap{background:rgba(124,58,237,.12);border-color:rgba(124,58,237,.4);color:var(--violet2)}
+.g-violet .game-players{color:var(--violet2)}
+.g-violet .dot{background:var(--violet2)}
+.g-violet .game-btn{border-color:rgba(124,58,237,.5);color:var(--violet2)}
+.g-violet .game-btn:hover{background:rgba(124,58,237,.15)}
+.g-violet .game-glow{background:radial-gradient(ellipse at top left,rgba(124,58,237,.1),transparent 60%)}
+
+.g-pink .game-icon-wrap{background:rgba(255,45,120,.1);border-color:rgba(255,45,120,.35);color:var(--pink)}
+.g-pink .game-players{color:var(--pink)}
+.g-pink .dot{background:var(--pink)}
+.g-pink .game-btn{border-color:rgba(255,45,120,.4);color:var(--pink)}
+.g-pink .game-btn:hover{background:rgba(255,45,120,.12)}
+.g-pink .game-glow{background:radial-gradient(ellipse at top left,rgba(255,45,120,.08),transparent 60%)}
+
+.g-green .game-icon-wrap{background:rgba(0,255,148,.08);border-color:rgba(0,255,148,.3);color:var(--green)}
+.g-green .game-players{color:var(--green)}
+.g-green .dot{background:var(--green)}
+.g-green .game-btn{border-color:rgba(0,255,148,.4);color:var(--green)}
+.g-green .game-btn:hover{background:rgba(0,255,148,.1)}
+.g-green .game-glow{background:radial-gradient(ellipse at top left,rgba(0,255,148,.07),transparent 60%)}
+
+.g-gold .game-icon-wrap{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.3);color:var(--gold)}
+.g-gold .game-players{color:var(--gold)}
+.g-gold .dot{background:var(--gold)}
+.g-gold .game-btn{border-color:rgba(255,215,0,.4);color:var(--gold)}
+.g-gold .game-btn:hover{background:rgba(255,215,0,.1)}
+.g-gold .game-glow{background:radial-gradient(ellipse at top left,rgba(255,215,0,.07),transparent 60%)}
+
+/* GAME MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);max-width:520px;width:90%;padding:2.5rem;position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--text)}
+.modal-icon{font-size:3rem;margin-bottom:1rem}
+.modal-title{font-size:1.5rem;font-weight:700;margin-bottom:.3rem}
+.modal-genre{font-size:.75rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:1.5rem}
+.modal-desc{font-family:'Inter',sans-serif;font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:1.5rem}
+.modal-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);margin-bottom:1.8rem}
+.modal-stat{background:var(--bg3);padding:.9rem;text-align:center}
+.modal-stat-val{font-size:1.1rem;font-weight:700}
+.modal-stat-lbl{font-size:.68rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:.2rem}
+.modal-play{width:100%;padding:1rem;font-family:inherit;font-size:.95rem;font-weight:700;letter-spacing:.08em;cursor:pointer;border:none;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,0 100%)}
+
+/* TOURNAMENTS */
+.tournaments-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1px;background:var(--border)}
+.tourn-card{background:var(--bg2);padding:2rem;position:relative;overflow:hidden;transition:background .2s}
+.tourn-card:hover{background:var(--bg3)}
+.tourn-stripe{position:absolute;top:0;left:0;width:3px;height:100%}
+.tourn-status{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem}
+.tourn-name{font-size:1.1rem;font-weight:700;margin-bottom:.4rem}
+.tourn-game{font-size:.78rem;color:var(--muted);margin-bottom:1.2rem}
+.tourn-meta{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.5rem}
+.tourn-meta-item{font-size:.78rem}
+.tourn-meta-label{color:var(--muted);margin-bottom:.15rem}
+.tourn-meta-val{font-weight:600}
+.tourn-progress{margin-bottom:1.5rem}
+.tourn-progress-label{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:.5rem}
+.progress-bar{height:3px;background:var(--border);position:relative}
+.progress-fill{height:100%;transition:width .4s}
+.tourn-btn{width:100%;padding:.7rem;font-family:inherit;font-size:.8rem;font-weight:700;letter-spacing:.1em;cursor:pointer;text-transform:uppercase;background:transparent;border:1px solid;transition:all .2s}
+
+/* LEADERBOARD */
+.lb-filters{display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap}
+.lb-filter{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.4rem 1rem;font-family:inherit;font-size:.78rem;cursor:pointer;transition:all .2s;letter-spacing:.05em}
+.lb-filter.active,.lb-filter:hover{border-color:var(--cyan);color:var(--cyan)}
+.lb-table{width:100%;border-collapse:collapse;font-family:'Inter',sans-serif}
+.lb-table th{font-size:.68rem;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;text-align:left;padding:.8rem 1rem;border-bottom:1px solid var(--border)}
+.lb-table td{padding:.9rem 1rem;border-bottom:1px solid rgba(30,30,50,.6);font-size:.87rem;vertical-align:middle}
+.lb-table tr:last-child td{border-bottom:none}
+.lb-table tr{cursor:pointer;transition:background .15s}
+.lb-table tr:hover td{background:rgba(124,58,237,.05)}
+.rank{font-family:'Share Tech Mono',monospace;font-weight:700;font-size:.9rem;color:var(--muted);width:40px}
+.rank.gold{color:var(--gold)}
+.rank.silver{color:#C0C0C0}
+.rank.bronze{color:#CD7F32}
+.avatar{width:36px;height:36px;border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;margin-right:.8rem;flex-shrink:0;border:1px solid}
+.player-cell{display:flex;align-items:center}
+.player-name{font-weight:600;color:var(--text);margin-bottom:.15rem}
+.player-meta{font-size:.7rem;color:var(--muted)}
+.score-cell{font-family:'Share Tech Mono',monospace;font-size:.95rem;font-weight:700;text-align:right}
+.winrate{font-size:.78rem;color:var(--muted);text-align:center}
+.winrate span{font-weight:600}
+.kd{font-size:.78rem;color:var(--muted);text-align:center}
+.kd span{font-weight:600;color:var(--text)}
+.hours{font-size:.78rem;color:var(--muted);text-align:center}
+.streak{font-size:.72rem;padding:.15rem .5rem;border:1px solid}
+
+/* PLAYER MODAL */
+.pm{background:var(--bg2);border:1px solid var(--border);max-width:580px;width:92%;position:relative}
+.pm-header{padding:2rem;border-bottom:1px solid var(--border);display:flex;gap:1.5rem;align-items:flex-start}
+.pm-avatar{width:72px;height:72px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;flex-shrink:0;border:2px solid}
+.pm-info{flex:1}
+.pm-name{font-size:1.5rem;font-weight:700;margin-bottom:.2rem}
+.pm-handle{font-size:.8rem;color:var(--muted);margin-bottom:.6rem;font-family:'Share Tech Mono',monospace}
+.pm-badges{display:flex;gap:.4rem;flex-wrap:wrap}
+.pm-badge{font-size:.62rem;padding:.2rem .55rem;border:1px solid;letter-spacing:.08em;text-transform:uppercase}
+.pm-body{padding:1.5rem 2rem;display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+.pm-stat{background:var(--bg3);padding:1.2rem}
+.pm-stat-val{font-size:1.4rem;font-weight:700;margin-bottom:.2rem}
+.pm-stat-lbl{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.pm-footer{padding:1.5rem 2rem;border-top:1px solid var(--border)}
+.pm-history{font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.8rem}
+.pm-matches{display:flex;flex-direction:column;gap:.5rem}
+.pm-match{display:flex;align-items:center;gap:.8rem;font-size:.8rem;padding:.5rem .7rem;background:var(--bg)}
+.pm-match-result{width:28px;height:20px;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;letter-spacing:.05em;flex-shrink:0}
+.win{background:rgba(0,255,148,.12);color:var(--green);border:1px solid rgba(0,255,148,.3)}
+.loss{background:rgba(255,45,120,.1);color:var(--pink);border:1px solid rgba(255,45,120,.3)}
+.pm-match-game{flex:1;color:var(--muted)}
+.pm-match-score{font-family:'Share Tech Mono',monospace;color:var(--text)}
+
+/* SHOP */
+.shop-cats{display:flex;gap:.5rem;margin-bottom:2.5rem;flex-wrap:wrap}
+.shop-cat{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.5rem 1.2rem;font-family:inherit;font-size:.8rem;cursor:pointer;transition:all .2s;letter-spacing:.05em}
+.shop-cat.active,.shop-cat:hover{border-color:var(--violet);color:var(--violet)}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1px;background:var(--border)}
+.shop-card{background:var(--bg2);padding:1.8rem 1.5rem;position:relative;overflow:hidden;transition:background .2s}
+.shop-card:hover{background:var(--bg3)}
+.shop-icon{font-size:2.5rem;margin-bottom:1rem;display:block}
+.shop-name{font-size:1rem;font-weight:700;margin-bottom:.3rem}
+.shop-desc{font-size:.78rem;color:var(--muted);line-height:1.5;margin-bottom:1.2rem;font-family:'Inter',sans-serif}
+.shop-price{font-size:1.3rem;font-weight:700;margin-bottom:1.2rem}
+.shop-price .old{font-size:.8rem;color:var(--muted);text-decoration:line-through;margin-left:.5rem;font-weight:400}
+.shop-btn{display:block;width:100%;padding:.7rem;font-family:inherit;font-size:.8rem;font-weight:700;letter-spacing:.08em;cursor:pointer;text-align:center;transition:all .2s;text-transform:uppercase}
+.shop-popular{position:absolute;top:0;right:0;font-size:.62rem;padding:.3rem .7rem;letter-spacing:.1em;text-transform:uppercase}
+.coin{color:var(--gold)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg3);border:1px solid var(--violet);color:var(--text);padding:1rem 1.5rem;font-size:.85rem;z-index:999;transform:translateY(100px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* FOOTER */
+footer{padding:2.5rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.foot-logo{font-size:.85rem;font-weight:700;letter-spacing:.2em;color:var(--muted)}
+.foot-logo span{color:var(--violet)}
+.foot-links{display:flex;gap:2rem;font-size:.78rem;color:var(--muted)}
+.foot-links a:hover{color:var(--text)}
+.foot-right{font-size:.72rem;color:var(--muted)}
+
+@media(max-width:768px){
+  /* NAV → burger */
+  .nav-links,.nav-btn{display:none}
+  .burger{display:flex}
+  nav{padding:.85rem 1.2rem}
+
+  /* HERO */
+  .hero{padding:2.5rem 1.2rem 2.5rem;min-height:auto}
+  .grid-bg{background-size:30px 30px}
+  h1{font-size:clamp(2.2rem,11vw,3.5rem);margin-bottom:1rem}
+  .hero-sub{font-size:.9rem;margin-bottom:1.8rem}
+  .hero-cta{flex-direction:column;align-items:stretch;gap:.7rem}
+  .btn-primary,.btn-ghost{width:100%;text-align:center;padding:.85rem 1rem}
+  .hero-stats{margin-top:2rem;padding-top:2rem;gap:0;display:grid;grid-template-columns:1fr 1fr;row-gap:1.2rem}
+  .stat-num{font-size:1.5rem}
+  .online-badge{font-size:.72rem}
+
+  /* SECTIONS */
+  .sec{padding:2.5rem 1.2rem}
+  .page-header{padding:1.8rem 1.2rem 0}
+  .page-header h2{font-size:1.6rem}
+
+  /* GAMES */
+  .games-grid-home{grid-template-columns:1fr 1fr}
+  .games-grid{grid-template-columns:1fr 1fr}
+  .game-card{padding:1.2rem 1rem}
+  .game-icon-wrap{width:44px;height:44px;font-size:1.4rem;margin-bottom:.8rem}
+  .game-name{font-size:.92rem}
+  .game-genre{font-size:.66rem}
+
+  /* TOURNAMENTS */
+  .tournaments-grid{grid-template-columns:1fr}
+
+  /* LEADERBOARD */
+  .lb-table .hours,.lb-table .kd{display:none}
+  .lb-table th:nth-child(4),.lb-table td:nth-child(4){display:none}
+  .lb-table{font-size:.8rem}
+  .lb-table td{padding:.7rem .6rem}
+  .lb-filters{gap:.4rem}
+  .lb-filter{padding:.35rem .7rem;font-size:.72rem}
+  .avatar{width:30px;height:30px;font-size:.75rem;margin-right:.5rem}
+
+  /* PLAYER MODAL */
+  .pm{width:96%}
+  .pm-header{flex-direction:column;padding:1.5rem}
+  .pm-body{grid-template-columns:1fr 1fr;padding:0}
+  .pm-stat{padding:.9rem}
+  .pm-footer{padding:1.2rem 1.5rem}
+
+  /* SHOP */
+  .shop-grid{grid-template-columns:1fr 1fr}
+  .shop-cats{gap:.3rem}
+  .shop-cat{padding:.4rem .8rem;font-size:.73rem}
+
+  /* FOOTER */
+  footer{flex-direction:column;align-items:flex-start;padding:1.5rem 1.2rem;gap:.8rem}
+  .foot-links{flex-wrap:wrap;gap:.8rem 1.5rem}
+}
+@media(max-width:400px){
+  .games-grid-home,.games-grid{grid-template-columns:1fr}
+  .shop-grid{grid-template-columns:1fr}
+  .hero-stats{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo" onclick="showPage('home');closeMob()">NEON<span>.</span>ARENA</div>
+  <div class="nav-links">
+    <span class="nav-link active" onclick="showPage('home')" data-page="home">Главная</span>
+    <span class="nav-link" onclick="showPage('games')" data-page="games">Игры</span>
+    <span class="nav-link" onclick="showPage('tournaments')" data-page="tournaments">Турниры</span>
+    <span class="nav-link" onclick="showPage('leaders')" data-page="leaders">Топ игроки</span>
+    <span class="nav-link" onclick="showPage('shop')" data-page="shop">Магазин</span>
+  </div>
+  <button class="nav-btn">ВОЙТИ</button>
+  <button class="burger" id="burger" onclick="toggleMob()" aria-label="Меню">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <span class="mob-link active" data-page="home" onclick="showPage('home');closeMob()">Главная</span>
+  <span class="mob-link" data-page="games" onclick="showPage('games');closeMob()">Игры</span>
+  <span class="mob-link" data-page="tournaments" onclick="showPage('tournaments');closeMob()">Турниры</span>
+  <span class="mob-link" data-page="leaders" onclick="showPage('leaders');closeMob()">Топ игроки</span>
+  <span class="mob-link" data-page="shop" onclick="showPage('shop');closeMob()">Магазин</span>
+  <button class="mob-btn" onclick="closeMob()">ВОЙТИ</button>
+</div>
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="grid-bg" id="gridBg"></div>
+    <div class="grid-glow"></div>
+    <div style="position:relative;z-index:2">
+      <div class="online-badge">
+        <span class="pulse"></span>
+        <span id="onlineCount">14 823</span>&nbsp;онлайн прямо сейчас
+      </div>
+      <h1>
+        <span class="line1 glitch" data-text="ИГРАЙ.">ИГРАЙ.</span>
+        <span class="line2">ДОМИНИРУЙ.</span>
+        <span class="line3">ПОВТОРЯЙ.</span>
+      </h1>
+      <p class="hero-sub">Арена, где скилл решает всё. Сотни игр, живые турниры, реальные призы — всё в одном месте.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" onclick="showPage('games')">НАЧАТЬ ИГРАТЬ →</button>
+        <button class="btn-ghost" onclick="showPage('tournaments')">Турниры</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-num"><span class="cyan">247</span></div><div class="stat-label">Игр в каталоге</div></div>
+        <div><div class="stat-num">₽<span class="cyan">580К</span></div><div class="stat-label">Призовой фонд</div></div>
+        <div><div class="stat-num"><span class="cyan">1.2М</span></div><div class="stat-label">Игроков зарег.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hdr">
+      <div class="sec-title">🔥 Горячие игры</div>
+      <div class="sec-sub" style="cursor:pointer;color:var(--cyan)" onclick="showPage('games')">Все игры →</div>
+    </div>
+    <div class="games-grid-home" id="homeGames"></div>
+  </section>
+
+  <section class="sec" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="sec-hdr">
+      <div class="sec-title">Топ игроки недели</div>
+      <div class="sec-sub" style="cursor:pointer;color:var(--cyan)" onclick="showPage('leaders')">Полный рейтинг →</div>
+    </div>
+    <div id="homeLeaders"></div>
+  </section>
+</div>
+
+<!-- ═══════════════ GAMES ═══════════════ -->
+<div class="page" id="page-games">
+  <div class="page-header">
+    <h2>🎮 Игры</h2>
+    <p>Все жанры — от шутеров до стратегий. Найди своё.</p>
+  </div>
+  <section class="sec" style="padding-top:2rem">
+    <div class="games-grid" id="allGames"></div>
+  </section>
+</div>
+
+<!-- ═══════════════ TOURNAMENTS ═══════════════ -->
+<div class="page" id="page-tournaments">
+  <div class="page-header">
+    <h2>🏆 Турниры</h2>
+    <p>Регистрируйся, сражайся, забирай призы.</p>
+  </div>
+  <section class="sec" style="padding-top:2rem">
+    <div class="tournaments-grid" id="tournamentsGrid"></div>
+  </section>
+</div>
+
+<!-- ═══════════════ LEADERS ═══════════════ -->
+<div class="page" id="page-leaders">
+  <div class="page-header">
+    <h2>👑 Топ игроки</h2>
+    <p>Лучшие из лучших на этой неделе. Кликни на игрока — увидишь профиль.</p>
+  </div>
+  <section class="sec" style="padding-top:2rem">
+    <div class="lb-filters">
+      <button class="lb-filter active" onclick="filterLb('all',this)">Все игры</button>
+      <button class="lb-filter" onclick="filterLb('Voltage Strike',this)">Voltage Strike</button>
+      <button class="lb-filter" onclick="filterLb('Dark Orbit',this)">Dark Orbit</button>
+      <button class="lb-filter" onclick="filterLb('Neon Rush',this)">Neon Rush</button>
+      <button class="lb-filter" onclick="filterLb('Phantom Blade',this)">Phantom Blade</button>
+    </div>
+    <table class="lb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Игрок</th>
+          <th>Игра</th>
+          <th style="text-align:center">K/D</th>
+          <th style="text-align:center">Winrate</th>
+          <th style="text-align:center">Часов</th>
+          <th style="text-align:right">Очки</th>
+        </tr>
+      </thead>
+      <tbody id="lbBody"></tbody>
+    </table>
+  </section>
+</div>
+
+<!-- ═══════════════ SHOP ═══════════════ -->
+<div class="page" id="page-shop">
+  <div class="page-header">
+    <h2>🛒 Магазин</h2>
+    <p>Донат, бусты и косметика. Никакого pay-to-win — только стиль.</p>
+  </div>
+  <section class="sec" style="padding-top:2rem">
+    <div class="shop-cats">
+      <button class="shop-cat active">Все</button>
+      <button class="shop-cat">Монеты</button>
+      <button class="shop-cat">Буст XP</button>
+      <button class="shop-cat">Скины</button>
+      <button class="shop-cat">Пропуск</button>
+    </div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </section>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="gameModal" onclick="closeModal('gameModal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('gameModal')">✕</button>
+    <div id="gameModalContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="playerModal" onclick="closeModal('playerModal')">
+  <div class="pm" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('playerModal')" style="top:1rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer">✕</button>
+    <div id="playerModalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <div class="foot-logo">NEON<span>.</span>ARENA</div>
+  <div class="foot-links">
+    <a href="#">О нас</a><a href="#">Правила</a><a href="#">Поддержка</a><a href="#">Discord</a><a href="#">Telegram</a>
+  </div>
+  <div class="foot-right">© 2026 NEON ARENA</div>
+</footer>
+
+<script>
+const GAMES=[
+  {id:1,icon:'⚡',name:'Voltage Strike',genre:'Шутер · Тактика',color:'g-cyan',badge:'badge-hot',badgeText:'ХИТ НЕДЕЛИ',players:6241,desc:'5v5 тактический шутер с разрушаемым окружением. Командная работа решает больше, чем реакция.',rating:'9.2',modes:'5v5 / Ranked / Deathmatch',age:'16+'},
+  {id:2,icon:'🌑',name:'Dark Orbit',genre:'Стратегия · Sci-Fi',color:'g-violet',badge:'badge-new',badgeText:'НОВИНКА',players:3887,desc:'Покоряй галактики в реальном времени. Строй флот, захватывай сектора, доминируй в космосе.',rating:'8.8',modes:'PvP / Союзы / Кампания',age:'12+'},
+  {id:3,icon:'🏎',name:'Neon Rush',genre:'Гонки · Аркада',color:'g-pink',badge:'badge-pink',badgeText:'СЕЗОН 3',players:2104,desc:'Неоновые трассы, нитро-ускорения и беспощадный мультиплеер. Самые быстрые гонки в Рунете.',rating:'8.5',modes:'8v8 / Время / Дерби',age:'6+'},
+  {id:4,icon:'🗡️',name:'Phantom Blade',genre:'RPG · Соло / Ко-оп',color:'g-gold',badge:'badge-vio',badgeText:'ТОП RPG',players:1590,desc:'Тёмное фэнтези с глубокой системой крафта. 200+ часов контента и кооп до 4 игроков.',rating:'9.5',modes:'Соло / Ко-оп 4p / PvP',age:'18+'},
+  {id:5,icon:'🧠',name:'MindBreaker',genre:'Головоломка · PvP',color:'g-green',badge:'badge-new',badgeText:'НОВИНКА',players:890,desc:'Быстрые PvP-головоломки на 1-1. Кто сообразит быстрее — тот и победил. Рейтинговые матчи.',rating:'8.1',modes:'1v1 / Турнир / Тренировка',age:'6+'},
+  {id:6,icon:'🏰',name:'Siege Lords',genre:'Стратегия · RTS',color:'g-violet',badge:'badge-vio',badgeText:'КЛАССИКА',players:1230,desc:'Строй крепость, нанимай героев и штурмуй замки противников. Классическая RTS нового поколения.',rating:'8.7',modes:'2v2 / 4v4 / Кампания',age:'12+'},
+  {id:7,icon:'👾',name:'Pixel Wars',genre:'Шутер · Ретро',color:'g-pink',badge:'badge-hot',badgeText:'ПОПУЛЯРНО',players:4100,desc:'Пиксель-арт шутер с ностальгией по 90-м. Молниеносный геймплей, никакого лага, чистый скилл.',rating:'8.3',modes:'Battle Royale / Team / Solo',age:'6+'},
+  {id:8,icon:'🐉',name:'Dragon Realm',genre:'MMORPG · Открытый мир',color:'g-gold',badge:'badge-new',badgeText:'РАННИЙ ДОСТУП',players:2780,desc:'Массовый онлайн-мир с тысячами игроков. Выбери класс, вступи в гильдию, захвати рейдовых боссов.',rating:'8.6',modes:'PvE / PvP / Рейды',age:'12+'},
+];
+
+const PLAYERS=[
+  {rank:1,name:'xSlayer99',handle:'@xslayer99',city:'Казань',game:'Voltage Strike',score:184320,kd:4.2,wr:73,hours:1240,streak:12,ava:'⚡',color:'cyan',bio:'Бывший ESL-про. Специализация — entry fragging и мгновенные хэдшоты.',badges:['PRO','TOP-1','STREAK ×12'],matches:[{r:'WIN',g:'Voltage Strike',s:'22-8'},{r:'WIN',g:'Voltage Strike',s:'18-4'},{r:'WIN',g:'Pixel Wars',s:'31-12'},{r:'LOSS',g:'Voltage Strike',s:'10-15'},{r:'WIN',g:'Voltage Strike',s:'20-6'}]},
+  {rank:2,name:'NightFrost_',handle:'@nightfrost',city:'Москва',game:'Dark Orbit',score:171055,kd:3.8,wr:68,hours:980,streak:7,ava:'🌑',color:'violet',bio:'Стратег-мыслитель. Ни одного хода без расчёта. Трижды финалист NEON CUP.',badges:['VETERAN','STRATEGIST'],matches:[{r:'WIN',g:'Dark Orbit',s:'★★★★'},{r:'WIN',g:'Dark Orbit',s:'★★★☆'},{r:'LOSS',g:'Siege Lords',s:'★★☆☆'},{r:'WIN',g:'Dark Orbit',s:'★★★★'},{r:'WIN',g:'Dragon Realm',s:'★★★☆'}]},
+  {rank:3,name:'k1raGG',handle:'@k1ragg',city:'Алматы',game:'Phantom Blade',score:159870,kd:5.1,wr:71,hours:2100,streak:9,ava:'🗡️',color:'gold',bio:'Соло-кэрри с 2100+ часами. Держит 71% winrate — один из лучших в регионе СНГ.',badges:['GRINDER','SOLO CARRY','TOP-3'],matches:[{r:'WIN',g:'Phantom Blade',s:'S-RANK'},{r:'WIN',g:'Phantom Blade',s:'A-RANK'},{r:'WIN',g:'Phantom Blade',s:'S-RANK'},{r:'LOSS',g:'Phantom Blade',s:'B-RANK'},{r:'WIN',g:'Phantom Blade',s:'S-RANK'}]},
+  {rank:4,name:'voidRunner',handle:'@voidrunner',city:'Санкт-Петербург',game:'Neon Rush',score:148210,kd:3.1,wr:64,hours:760,streak:4,ava:'🏎',color:'pink',bio:'Рекордсмен трассы Neo-Tokyo. Финишировал первым в 64% гонок этого сезона.',badges:['SPEED KING','DRIFT MASTER'],matches:[{r:'WIN',g:'Neon Rush',s:'1st'},{r:'WIN',g:'Neon Rush',s:'1st'},{r:'LOSS',g:'Neon Rush',s:'4th'},{r:'WIN',g:'Neon Rush',s:'2nd'},{r:'WIN',g:'Neon Rush',s:'1st'}]},
+  {rank:5,name:'Reaper_X',handle:'@reaper_x',city:'Минск',game:'Voltage Strike',score:139640,kd:3.6,wr:66,hours:1050,streak:5,ava:'💀',color:'cyan',bio:'Снайпер и IGL своей команды. Читает карту лучше большинства — контроль ситуации его фишка.',badges:['IGL','SNIPER'],matches:[{r:'WIN',g:'Voltage Strike',s:'19-5'},{r:'LOSS',g:'Voltage Strike',s:'12-16'},{r:'WIN',g:'Voltage Strike',s:'24-9'},{r:'WIN',g:'Pixel Wars',s:'28-11'},{r:'WIN',g:'Voltage Strike',s:'17-7'}]},
+  {rank:6,name:'ShadowMint',handle:'@shadowmint',city:'Киев',game:'MindBreaker',score:128900,kd:2.9,wr:70,hours:620,streak:8,ava:'🧠',color:'green',bio:'Феномен MindBreaker. Решает задачи в среднем за 2.3 секунды — мировой топ-50.',badges:['SPEED THINKER','TOP-6'],matches:[{r:'WIN',g:'MindBreaker',s:'3-0'},{r:'WIN',g:'MindBreaker',s:'3-1'},{r:'WIN',g:'MindBreaker',s:'3-0'},{r:'WIN',g:'MindBreaker',s:'3-2'},{r:'LOSS',g:'MindBreaker',s:'1-3'}]},
+];
+
+const TOURNAMENTS=[
+  {name:'NEON CUP Season 4',game:'Voltage Strike',status:'live',statusColor:'var(--green)',stripe:'var(--green)',prize:'₽150 000',date:'До 20 июн',format:'5v5 · Double Elim',slots:32,filled:28,entryColor:'var(--green)'},
+  {name:'Dark Galaxy Open',game:'Dark Orbit',status:'registration',statusColor:'var(--cyan)',stripe:'var(--cyan)',prize:'₽80 000',date:'Старт 22 июн',format:'Solo · Round Robin',slots:64,filled:41,entryColor:'var(--cyan)'},
+  {name:'Rush Championship',game:'Neon Rush',status:'registration',statusColor:'var(--pink)',stripe:'var(--pink)',prize:'₽60 000',date:'Старт 25 июн',format:'8v8 · League',slots:16,filled:9,entryColor:'var(--pink)'},
+  {name:'Blade Masters',game:'Phantom Blade',status:'soon',statusColor:'var(--gold)',stripe:'var(--gold)',prize:'₽200 000',date:'Старт 1 июл',format:'Ко-оп 4p · Bracket',slots:128,filled:0,entryColor:'var(--gold)'},
+  {name:'Pixel Wars Invitational',game:'Pixel Wars',status:'live',statusColor:'var(--green)',stripe:'var(--green)',prize:'₽45 000',date:'До 18 июн',format:'Battle Royale · 50p',slots:50,filled:50,entryColor:'var(--muted)'},
+  {name:'SiegeFest 2026',game:'Siege Lords',status:'registration',statusColor:'var(--violet)',stripe:'var(--violet)',prize:'₽90 000',date:'Старт 30 июн',format:'2v2 · Bracket',slots:32,filled:18,entryColor:'var(--violet)'},
+];
+
+const SHOP=[
+  {icon:'💎',name:'Starter Pack',desc:'100 монет NEON + скин «Novice» + 3 дня буста XP ×2',price:'₽149',old:null,color:'var(--cyan)',popular:false,cat:'Монеты'},
+  {icon:'⚡',name:'Power Bundle',desc:'500 монет NEON + скин «Voltage» + 7 дней буста XP ×3 + эмблема',price:'₽499',old:'₽699',color:'var(--violet)',popular:true,cat:'Монеты'},
+  {icon:'👑',name:'Legend Pack',desc:'2000 монет NEON + эксклюзивный скин «Legend Aura» + месяц буста + значок',price:'₽1 499',old:'₽1 999',color:'var(--gold)',popular:false,cat:'Монеты'},
+  {icon:'🚀',name:'XP Boost ×2',desc:'Удвой опыт на 7 дней. Прокачивайся в 2 раза быстрее во всех играх.',price:'₽99',old:null,color:'var(--green)',popular:false,cat:'Буст XP'},
+  {icon:'🔥',name:'XP Boost ×5',desc:'Пятикратный опыт на 3 дня. Идеально для выходных и марафонов.',price:'₽149',old:null,color:'var(--pink)',popular:false,cat:'Буст XP'},
+  {icon:'🎫',name:'Боевой пропуск',desc:'40 уровней наград: скины, монеты, эмоции, уникальный титул сезона.',price:'₽349',old:null,color:'var(--violet)',popular:true,cat:'Пропуск'},
+];
+
+function rnd(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+function fmt(n){return n.toLocaleString('ru-RU')}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+
+function toggleMob(){
+  const b=document.getElementById('burger');
+  const m=document.getElementById('mobMenu');
+  b.classList.toggle('open');
+  m.classList.toggle('open');
+  document.body.style.overflow=m.classList.contains('open')?'hidden':'';
+}
+function closeMob(){
+  document.getElementById('burger').classList.remove('open');
+  document.getElementById('mobMenu').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l=>{l.classList.toggle('active',l.dataset.page===id)});
+  document.querySelectorAll('.mob-link').forEach(l=>{l.classList.toggle('active',l.dataset.page===id)});
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ── GAMES ──
+function gameCard(g,limit){
+  return `<div class="game-card ${g.color}" onclick="openGame(${g.id})">
+    <div class="game-glow"></div>
+    <div class="game-card-inner">
+      ${g.badge?`<span class="badge ${g.badge}">${g.badgeText}</span>`:''}
+      <div class="game-icon-wrap">${g.icon}</div>
+      <div class="game-name">${g.name}</div>
+      <div class="game-genre">${g.genre}</div>
+      <div class="game-players"><span class="dot"></span><span class="gc-online" data-base="${g.players}">${fmt(g.players)}</span>&nbsp;онлайн</div>
+      <button class="game-btn" onclick="event.stopPropagation();openGame(${g.id})">→ ИГРАТЬ</button>
+    </div>
+  </div>`;
+}
+
+function renderGames(){
+  const home=GAMES.slice(0,4);
+  document.getElementById('homeGames').innerHTML=home.map(g=>gameCard(g)).join('');
+  document.getElementById('allGames').innerHTML=GAMES.map(g=>gameCard(g)).join('');
+}
+
+function openGame(id){
+  const g=GAMES.find(x=>x.id===id);
+  const colorMap={g_cyan:'var(--cyan)',g_violet:'var(--violet2)',g_pink:'var(--pink)',g_gold:'var(--gold)',g_green:'var(--green)'};
+  const c=colorMap[g.color.replace('-','_')]||'var(--cyan)';
+  document.getElementById('gameModalContent').innerHTML=`
+    <div class="modal-icon">${g.icon}</div>
+    <div class="modal-title">${g.name}</div>
+    <div class="modal-genre">${g.genre} · ${g.age}</div>
+    <div class="modal-desc">${g.desc}</div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-val" style="color:${c}">${g.rating}</div><div class="modal-stat-lbl">Рейтинг</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" style="color:${c}">${fmt(g.players)}</div><div class="modal-stat-lbl">Онлайн</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" style="color:${c}">${g.modes.split('/').length}</div><div class="modal-stat-lbl">Режимов</div></div>
+    </div>
+    <div style="font-size:.75rem;color:var(--muted);margin-bottom:1.5rem;font-family:'Inter',sans-serif">Режимы: ${g.modes}</div>
+    <button class="modal-play" style="background:${c};color:#000;font-family:inherit;font-weight:700;letter-spacing:.08em" onclick="showToast('Запуск ${g.name}...');closeModal('gameModal')">⚡ ИГРАТЬ СЕЙЧАС</button>`;
+  openModal('gameModal');
+}
+
+// ── LEADERS home preview ──
+function renderHomeLeaders(){
+  const rows=PLAYERS.slice(0,5).map((p,i)=>{
+    const rankClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    return `<tr onclick="openPlayer(${p.rank})">
+      <td><span class="rank ${rankClass}">${String(p.rank).padStart(2,'0')}</span></td>
+      <td><div class="player-cell"><div class="avatar" style="background:rgba(0,0,0,.3);border-color:var(--${p.color},var(--cyan));color:var(--${p.color},var(--cyan))">${p.ava}</div><div><div class="player-name">${p.name}</div><div class="player-meta">${p.city}</div></div></div></td>
+      <td class="lb-game" style="font-size:.78rem;color:var(--muted)">${p.game}</td>
+      <td class="score-cell" style="color:var(--cyan)">${fmt(p.score)}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('homeLeaders').innerHTML=`<table class="lb-table"><thead><tr><th>#</th><th>Игрок</th><th>Игра</th><th style="text-align:right">Очки</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+// ── FULL LEADERBOARD ──
+let lbFilter='all';
+function renderLb(){
+  const data=lbFilter==='all'?PLAYERS:PLAYERS.filter(p=>p.game===lbFilter);
+  document.getElementById('lbBody').innerHTML=data.map((p,i)=>{
+    const rankClass=i===0?'gold':i===1?'silver':i===2?'bronze':'';
+    const streakColor=p.streak>=10?'var(--gold)':p.streak>=7?'var(--green)':'var(--muted)';
+    return `<tr onclick="openPlayer(${p.rank})">
+      <td><span class="rank ${rankClass}">${String(p.rank).padStart(2,'0')}</span></td>
+      <td><div class="player-cell"><div class="avatar" style="background:rgba(0,0,0,.3);border-color:var(--${p.color},var(--cyan));color:var(--${p.color},var(--cyan))">${p.ava}</div><div><div class="player-name">${p.name}</div><div class="player-meta">${p.handle} · ${p.city}</div></div></div></td>
+      <td class="lb-game">${p.game}</td>
+      <td class="kd"><span>${p.kd}</span></td>
+      <td class="winrate"><span style="color:${p.wr>=70?'var(--green)':p.wr>=60?'var(--cyan)':'var(--muted)'}">${p.wr}%</span></td>
+      <td class="hours">${fmt(p.hours)}</td>
+      <td class="score-cell" style="color:var(--cyan)">${fmt(p.score)}</td>
+    </tr>`;
+  }).join('');
+}
+function filterLb(f,el){
+  lbFilter=f;
+  document.querySelectorAll('.lb-filter').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderLb();
+}
+
+// ── PLAYER MODAL ──
+function openPlayer(rank){
+  const p=PLAYERS.find(x=>x.rank===rank);
+  const c=`var(--${p.color},var(--cyan))`;
+  const matchRows=p.matches.map(m=>`<div class="pm-match"><span class="pm-match-result ${m.r==='WIN'?'win':'loss'}">${m.r}</span><span class="pm-match-game">${m.g}</span><span class="pm-match-score">${m.s}</span></div>`).join('');
+  const badgeHtml=p.badges.map(b=>`<span class="pm-badge" style="border-color:${c};color:${c}">${b}</span>`).join('');
+  const rankLabel=p.rank===1?'🥇 №1':p.rank===2?'🥈 №2':p.rank===3?'🥉 №3':`#${p.rank}`;
+  document.getElementById('playerModalContent').innerHTML=`
+    <div class="pm-header">
+      <div class="pm-avatar" style="background:rgba(0,0,0,.4);border-color:${c};color:${c}">${p.ava}</div>
+      <div class="pm-info">
+        <div class="pm-name">${p.name} <span style="font-size:1rem;color:var(--muted)">${rankLabel}</span></div>
+        <div class="pm-handle">${p.handle} · ${p.city}</div>
+        <div style="font-size:.82rem;color:var(--muted);font-family:'Inter',sans-serif;margin-bottom:.8rem;line-height:1.5">${p.bio}</div>
+        <div class="pm-badges">${badgeHtml}</div>
+      </div>
+    </div>
+    <div class="pm-body">
+      <div class="pm-stat"><div class="pm-stat-val" style="color:${c}">${fmt(p.score)}</div><div class="pm-stat-lbl">Очки</div></div>
+      <div class="pm-stat"><div class="pm-stat-val" style="color:${c}">${p.kd}</div><div class="pm-stat-lbl">K/D Ratio</div></div>
+      <div class="pm-stat"><div class="pm-stat-val" style="color:${p.wr>=70?'var(--green)':c}">${p.wr}%</div><div class="pm-stat-lbl">Winrate</div></div>
+      <div class="pm-stat"><div class="pm-stat-val">${fmt(p.hours)}</div><div class="pm-stat-lbl">Часов игры</div></div>
+    </div>
+    <div class="pm-footer">
+      <div class="pm-history">Последние матчи</div>
+      <div class="pm-matches">${matchRows}</div>
+    </div>`;
+  openModal('playerModal');
+}
+
+// ── TOURNAMENTS ──
+function renderTournaments(){
+  document.getElementById('tournamentsGrid').innerHTML=TOURNAMENTS.map(t=>{
+    const pct=Math.round(t.filled/t.slots*100);
+    const statusLabel=t.status==='live'?'🟢 ИДЁТ':t.status==='registration'?'📝 Регистрация':'🔜 Скоро';
+    const btnText=t.status==='live'?'Смотреть трансляцию':t.status==='registration'?'Зарегистрироваться':'Напомнить';
+    const btnDisabled=t.filled>=t.slots&&t.status!=='live';
+    return `<div class="tourn-card">
+      <div class="tourn-stripe" style="background:${t.stripe}"></div>
+      <div class="tourn-status" style="color:${t.statusColor}">${statusLabel}</div>
+      <div class="tourn-name">${t.name}</div>
+      <div class="tourn-game">${t.game} · ${t.format}</div>
+      <div class="tourn-meta">
+        <div class="tourn-meta-item"><div class="tourn-meta-label">Призовой фонд</div><div class="tourn-meta-val" style="color:${t.stripe}">${t.prize}</div></div>
+        <div class="tourn-meta-item"><div class="tourn-meta-label">Дата</div><div class="tourn-meta-val">${t.date}</div></div>
+      </div>
+      <div class="tourn-progress">
+        <div class="tourn-progress-label"><span>Слотов занято</span><span>${t.filled}/${t.slots}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${t.stripe}"></div></div>
+      </div>
+      <button class="tourn-btn" style="border-color:${t.entryColor};color:${t.entryColor}" ${btnDisabled?'disabled style="opacity:.4;cursor:default"':''} onclick="showToast('${t.status==='registration'?'Регистрация открыта!':t.status==='live'?'Переход к трансляции...':'Напоминание установлено ✓'}')">
+        ${btnDisabled?'СЛОТЫ ЗАПОЛНЕНЫ':btnText}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+// ── SHOP ──
+function renderShop(){
+  document.getElementById('shopGrid').innerHTML=SHOP.map(s=>`
+    <div class="shop-card">
+      ${s.popular?`<div class="shop-popular" style="background:${s.color};color:#000;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .7rem">ПОПУЛЯРНО</div>`:''}
+      <span class="shop-icon">${s.icon}</span>
+      <div class="shop-name">${s.name}</div>
+      <div class="shop-desc">${s.desc}</div>
+      <div class="shop-price" style="color:${s.color}">${s.price}${s.old?`<span class="old">${s.old}</span>`:''}</div>
+      <button class="shop-btn" style="background:transparent;border:1px solid ${s.color};color:${s.color}" onclick="showToast('${s.name} добавлен в корзину 🛒')">КУПИТЬ</button>
+    </div>`).join('');
+}
+
+// ── LIVE COUNTERS ──
+let online=14823;
+function tickOnline(){
+  online+=rnd(-30,30);
+  online=Math.max(13000,Math.min(17000,online));
+  const el=document.getElementById('onlineCount');
+  if(el)el.textContent=fmt(online);
+}
+setInterval(tickOnline,2500);
+
+function tickGamePlayers(){
+  document.querySelectorAll('.gc-online').forEach(el=>{
+    const base=parseInt(el.dataset.base);
+    el.textContent=fmt(base+rnd(-80,80));
+  });
+}
+setInterval(tickGamePlayers,3000);
+
+// ── MOUSE PARALLAX ──
+document.addEventListener('mousemove',e=>{
+  const el=document.getElementById('gridBg');
+  if(!el)return;
+  const x=(e.clientX/window.innerWidth-.5)*15;
+  const y=(e.clientY/window.innerHeight-.5)*10;
+  el.style.transform=`translate(${x}px,${y}px)`;
+});
+
+// ── SHOP CATEGORY FILTER ──
+document.querySelectorAll('.shop-cat').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.shop-cat').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// ── INIT ──
+renderGames();
+renderHomeLeaders();
+renderTournaments();
+renderLb();
+renderShop();
+</script>
+</body>
+</html>
